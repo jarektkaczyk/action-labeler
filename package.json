@@ -22,14 +22,14 @@
   "author": "Jarek Tkaczyk <jarek@softonsofa.com>",
   "license": "MIT",
   "dependencies": {
-    "@actions/core": "^1.0.0",
-    "@actions/github": "^1.0.0"
+    "@actions/core": "^1.11.1",
+    "@actions/github": "^6.0.1"
   },
   "devDependencies": {
-    "@types/node": "^12.7.7",
+    "@types/node": "^24.19.5",
     "husky": "^3.0.5",
     "prettier": "^1.17.1",
-    "typescript": "^3.5.1"
+    "typescript": "^5.9.3"
   },
   "husky": {
     "skipCI": true,
@@ -37,5 +37,8 @@
       "pre-commit": "npm run build && npm run format",
       "post-commit": "npm prune --production && git add node_modules/* && git commit -m \"Husky commit correct node modules\""
     }
+  },
+  "overrides": {
+    "undici": "^6.29.2"
   }
 }
