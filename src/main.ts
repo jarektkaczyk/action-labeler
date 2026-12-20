@@ -16,6 +16,8 @@ type LabelsMap = {
   release?: string;
 };
 
+type Client = ReturnType<typeof github.getOctokit>;
+
 async function run() {
   try {
     const token = core.getInput("repo-token", { required: true });
@@ -25,10 +27,11 @@ async function run() {
       throw Error("PR number missing, died");
     }
 
-    await addLabels(new github.GitHub(token), prNumber, labelsMap);
+    await addLabels(github.getOctokit(token), prNumber, labelsMap);
   } catch (error) {
-    core.error(error);
-    core.setFailed(error.message);
+    const message = error instanceof Error ? error.message : String(error);
+    core.error(message);
+    core.setFailed(message);
   }
 }
 
@@ -41,12 +44,12 @@ function getPrNumber(): number | undefined {
   return pullRequest.number;
 }
 
-async function addLabels(client: github.GitHub, prNumber: number, labelsMap: object) {
+async function addLabels(client: Client, prNumber: number, labelsMap: object) {
   const pullRequest = await getPullRequest(client, prNumber);
   const labels = parsePullRequest(pullRequest, labelsMap);
 
   if (labels.length > 0) {
-    await client.issues.addLabels({
+    await client.rest.issues.addLabels({
       // ...github.context.repo,
       owner: github.context.repo.owner,
       repo: github.context.repo.repo,
@@ -88,10 +91,10 @@ function parsePullRequest(
 }
 
 async function getPullRequest(
-  client: github.GitHub,
+  client: Client,
   prNumber: number
 ): Promise<PullRequest> {
-  const { repository } = await client.graphql(
+  const { repository } = await client.graphql<{ repository: { pullRequest: PullRequest } }>(
     `
     query PullRequest($owner: String!, $repo: String!, $number: Int!) {
       repository(owner: $owner, name: $repo) {
